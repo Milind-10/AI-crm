@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CRM AI Agent Dashboard</title>
+    <style>
+        :root {
+            --bg: #f4f7fb;
+            --card: #ffffff;
+            --text: #0f172a;
+            --muted: #475569;
+            --accent: #0f766e;
+            --border: #e2e8f0;
+        }
+        body {
+            margin: 0;
+            font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+            color: var(--text);
+            background: linear-gradient(135deg, #f8fbff, var(--bg));
+        }
+        .container {
+            max-width: 1100px;
+            margin: 32px auto;
+            padding: 0 16px;
+        }
+        h1 {
+            margin: 0 0 20px;
+            font-size: 28px;
+        }
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+        .card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 14px;
+        }
+        .label {
+            font-size: 12px;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+        }
+        .value {
+            margin-top: 6px;
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--accent);
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            overflow: hidden;
+        }
+        .logs-panel {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+        .logs-scroll {
+            max-height: 280px;
+            overflow-y: auto;
+        }
+        th, td {
+            padding: 10px 12px;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+            font-size: 14px;
+        }
+        th {
+            background: #f8fafc;
+            font-size: 12px;
+            text-transform: uppercase;
+            color: var(--muted);
+        }
+        tr:last-child td {
+            border-bottom: none;
+        }
+        .section-title {
+            margin: 24px 0 10px;
+            font-size: 20px;
+        }
+        .conversation-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 14px;
+            margin-bottom: 12px;
+        }
+        .conversation-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .badge {
+            font-size: 11px;
+            padding: 4px 8px;
+            border-radius: 999px;
+            border: 1px solid var(--border);
+            background: #f8fafc;
+            color: var(--muted);
+        }
+        .badge.converted {
+            background: #ecfdf5;
+            color: #065f46;
+            border-color: #a7f3d0;
+        }
+        .message-list {
+            margin: 0;
+            padding: 0;
+            list-style: none;
+        }
+        .message-item {
+            border-top: 1px solid var(--border);
+            padding: 8px 0;
+        }
+        .message-meta {
+            font-size: 12px;
+            color: var(--muted);
+        }
+        .convert-form {
+            display: inline;
+            margin-left: 8px;
+        }
+        .convert-btn {
+            border: 1px solid #0f766e;
+            background: #0f766e;
+            color: #fff;
+            border-radius: 8px;
+            font-size: 12px;
+            padding: 5px 10px;
+            cursor: pointer;
+        }
+        .insight-grid {
+            display: grid;
+            grid-template-columns: 280px 1fr;
+            gap: 12px;
+            margin: 20px 0;
+        }
+        .pie-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 14px;
+        }
+        .pie {
+            width: 180px;
+            height: 180px;
+            border-radius: 50%;
+            margin: 8px auto 12px;
+            background: conic-gradient(#0f766e 0 calc(var(--whatsapp-pct) * 1%), #f97316 0 100%);
+            border: 1px solid var(--border);
+        }
+        .legend-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 13px;
+            margin-top: 6px;
+        }
+        .legend-dot {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            margin-right: 6px;
+        }
+        .dot-whatsapp { background: #0f766e; }
+        .dot-instagram { background: #f97316; }
+        .chat-layout {
+            display: grid;
+            grid-template-columns: 260px 1fr;
+            gap: 12px;
+            margin-top: 8px;
+        }
+        .chat-users {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 10px;
+            max-height: 520px;
+            overflow: auto;
+        }
+        .chat-user-btn {
+            width: 100%;
+            text-align: left;
+            border: 1px solid var(--border);
+            background: #f8fafc;
+            padding: 8px 10px;
+            border-radius: 10px;
+            margin-bottom: 8px;
+            cursor: pointer;
+            font-size: 13px;
+        }
+        .chat-user-btn.active {
+            border-color: #0f766e;
+            background: #ecfdf5;
+        }
+        .chat-window {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            display: none;
+            flex-direction: column;
+            height: 520px;
+        }
+        .chat-window.active {
+            display: flex;
+        }
+        .chat-window-header {
+            border-bottom: 1px solid var(--border);
+            padding: 12px 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .chat-messages {
+            padding: 14px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            flex: 1;
+            min-height: 0;
+        }
+        .bubble {
+            max-width: 80%;
+            border-radius: 12px;
+            padding: 8px 10px;
+            font-size: 14px;
+            border: 1px solid var(--border);
+            background: #f8fafc;
+        }
+        .bubble.user {
+            align-self: flex-start;
+            background: #e0f2fe;
+            border-color: #bae6fd;
+        }
+        .bubble.assistant {
+            align-self: flex-end;
+            background: #ecfdf5;
+            border-color: #a7f3d0;
+        }
+        .bubble-meta {
+            font-size: 11px;
+            color: var(--muted);
+            margin-top: 4px;
+        }
+        @media (max-width: 900px) {
+            .insight-grid,
+            .chat-layout {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>CRM AI Agent Track Record</h1>
+
+        <div class="grid">
+            <div class="card"><div class="label">Total Events</div><div class="value">{{ metrics.total_events }}</div></div>
+            <div class="card"><div class="label">Lead Created</div><div class="value">{{ metrics.lead_created }}</div></div>
+            <div class="card"><div class="label">Lead Replied</div><div class="value">{{ metrics.lead_replied }}</div></div>
+            <div class="card"><div class="label">Followup Sent</div><div class="value">{{ metrics.followup_sent }}</div></div>
+            <div class="card"><div class="label">Lead Converted</div><div class="value">{{ metrics.lead_converted }}</div></div>
+        </div>
+
+        <div class="insight-grid">
+            <div class="pie-card">
+                <div class="label">Interaction Ratio</div>
+                <div class="pie" style="--whatsapp-pct: {{ platform_interactions.whatsapp_pct }}"></div>
+                <div class="legend-row">
+                    <span><span class="legend-dot dot-whatsapp"></span>WhatsApp</span>
+                    <strong>{{ platform_interactions.whatsapp }} ({{ platform_interactions.whatsapp_pct }}%)</strong>
+                </div>
+                <div class="legend-row">
+                    <span><span class="legend-dot dot-instagram"></span>Instagram</span>
+                    <strong>{{ platform_interactions.instagram }} ({{ platform_interactions.instagram_pct }}%)</strong>
+                </div>
+                <div class="legend-row">
+                    <span>Total</span>
+                    <strong>{{ platform_interactions.total }}</strong>
+                </div>
+            </div>
+            <div class="logs-panel">
+                <div class="logs-scroll">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Time (UTC)</th>
+                                <th>Event</th>
+                                <th>Lead ID</th>
+                                <th>Metadata</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for event in metrics.events %}
+                            <tr>
+                                <td>{{ event.timestamp }}</td>
+                                <td>{{ event.event_name }}</td>
+                                <td>{{ event.lead_id }}</td>
+                                <td>{{ event.metadata }}</td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="4">No events tracked yet.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        <h2 class="section-title">Conversation Windows</h2>
+        {% if conversations %}
+        <div class="chat-layout">
+            <div class="chat-users">
+                {% for item in conversations %}
+                <button class="chat-user-btn{% if loop.first %} active{% endif %}" type="button" data-chat-target="chat-{{ loop.index0 }}">
+                    {{ item.lead.user_id }}<br />
+                    <span class="message-meta">{{ item.lead.source }} | {{ item.lead.status }}</span>
+                </button>
+                {% endfor %}
+            </div>
+            <div>
+                {% for item in conversations %}
+                <div id="chat-{{ loop.index0 }}" class="chat-window{% if loop.first %} active{% endif %}">
+                    <div class="chat-window-header">
+                        <div>
+                            <strong>{{ item.lead.name }}</strong>
+                            <span class="message-meta">({{ item.lead.user_id }})</span>
+                        </div>
+                        <div>
+                            <span class="badge">Status: {{ item.lead.status }}</span>
+                            {% if item.is_converted %}
+                            <span class="badge converted">Converted</span>
+                            {% else %}
+                            <form class="convert-form" method="post" action="/dashboard/leads/{{ item.lead.id }}/convert">
+                                <button class="convert-btn" type="submit">Mark Converted</button>
+                            </form>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="chat-messages">
+                        {% for msg in item.messages %}
+                        <div class="bubble {% if msg.sender in ['assistant', 'agent'] %}assistant{% else %}user{% endif %}">
+                            {{ msg.text }}
+                            <div class="bubble-meta">{{ msg.sender }} | {{ msg.timestamp }}</div>
+                        </div>
+                        {% else %}
+                        <div class="message-meta">No messages yet.</div>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% else %}
+        <div class="conversation-card">No conversations yet.</div>
+        {% endif %}
+    </div>
+    <script>
+        const chatButtons = document.querySelectorAll(".chat-user-btn");
+        const chatWindows = document.querySelectorAll(".chat-window");
+        const scrollChatToBottom = (chatEl) => {
+            const msgBox = chatEl ? chatEl.querySelector(".chat-messages") : null;
+            if (msgBox) msgBox.scrollTop = msgBox.scrollHeight;
+        };
+
+        chatButtons.forEach((button) => {
+            button.addEventListener("click", () => {
+                const targetId = button.getAttribute("data-chat-target");
+                chatButtons.forEach((btn) => btn.classList.remove("active"));
+                chatWindows.forEach((chat) => chat.classList.remove("active"));
+                button.classList.add("active");
+                const target = document.getElementById(targetId);
+                if (target) {
+                    target.classList.add("active");
+                    scrollChatToBottom(target);
+                }
+            });
+        });
+        const firstActiveChat = document.querySelector(".chat-window.active");
+        if (firstActiveChat) scrollChatToBottom(firstActiveChat);
+    </script>
+</body>
+</html>
